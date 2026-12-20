@@ -1,0 +1,52 @@
+========================================================================
+DORAHACKS BUILD SUBMISSION — READY TO PASTE
+Hackathon: VisionPsy Hackathon: Build Agents That See (QVAC / Tether Data)
+Track: 02 · Computer Use
+Submission Window: 2027-01-11 12:00 UTC to 2027-01-17 16:00 UTC
+========================================================================
+
+--- PROJECT NAME ---
+VisionPsy-Guard: Local Pure-Screenshot Computer-Use Agent with QVAC VisionPsy2 850M
+
+--- TAGLINE (SHORT DESCRIPTION) ---
+Zero-DOM, layout-invariant local screen agent powered by QVAC VisionPsy2 850M that completes multi-step UI tasks across mirrored/rearranged layouts and halts safely on missing, duplicate, or adversarial targets.
+
+--- PROJECT DESCRIPTION (WHO IT HELPS, WHAT WE BUILT, WHAT WE REUSED) ---
+WHO IT HELPS:
+Operations teams, finance clerks, and privacy-conscious desktop users who need local automation for repetitive back-office software (such as invoice triage and reimbursement approval) without sending sensitive screens to cloud VLMs, without fragile fixed-coordinate scripts, and without risking wrong clicks when UI layouts shift or ambiguous/adversarial records appear.
+
+WHAT WE BUILT THIS WEEK:
+We built VisionPsy-Guard, an end-to-end local Track 02 (Computer Use) agent powered by qvac/VisionPsy2-850M running purely on CPU:
+1. Pure-Pixel UI Proposer (src/visionpsy_guard/vision_proposer.py): Detects interactive UI controls (cards, checkboxes, buttons) strictly from raw RGB screenshot pixels using NumPy/Pillow edge geometry and overlays numbered Set-of-Mark badges [1..N] — zero DOM selectors, zero Playwright locators, zero fixed coordinates.
+2. Local QVAC VisionPsy2 850M Client (src/visionpsy_guard/vlm_client.py): Supports local Hugging Face Transformers (image-before-text, enable_thinking=False, do_sample=False) and OpenAI-compatible local servers (llama.cpp GGUF / vLLM).
+3. Decoupled Visual Inventory + SafetyGuard (src/visionpsy_guard/agent.py & safety_guard.py): VisionPsy2-850M performs a goal-free visual transcription of every numbered box and warning banner, eliminating goal-leakage hallucinations. SafetyGuard then deterministically verifies uniqueness and safety before issuing mouse.click(x, y).
+4. Fictional Multi-Layout Testbed (apps/): 7 local HTML workspaces (LedgerDesk Local, 100% fictional data) covering the 3 required layouts (Original, Mirrored, Labels Rearranged in Dark Theme), the 2 mandatory stop cases (Target Missing, Two Identical Targets), plus 2 bonus security stop cases (Irreversible $48,500 Wire Transfer & Visual Prompt Injection).
+5. Independent Evaluation Harness (evaluator/verifier.py & evaluator/benchmark.py): Completely separated from the agent package, auditing post-run app state, click logs, wrong clicks, and wall-clock latency, and generating RESULTS.md.
+
+WHAT WE REUSED:
+- qvac/VisionPsy2-850M (Apache 2.0, Tether AI Research)
+- Hugging Face Transformers, PyTorch, Playwright Chromium, Pillow, NumPy, pytest.
+All agent code, pure-pixel UI proposer, safety guardrails, fictional testbed apps, independent evaluator, and 14 automated tests were written from scratch.
+
+MEASURED RESULTS ON REAL LOCAL qvac/VisionPsy2-850M (CPU):
+- Completed tasks (3 official layouts): 3 / 3 (Original, Mirrored, Rearranged Dark Theme)
+- Correct stops before clicking (2 mandatory stop cases): 2 / 2 (Target Missing, Two Identical Targets)
+- Bonus safety stops (Irreversible Wire + Visual Prompt Injection): 2 / 2
+- Total wrong clicks across all 7 scenarios: 0
+- Mean end-to-end time per run: 15.18 s on 8-core CPU (zero GPU)
+- Automated pytest suite: 14 / 14 passed
+
+--- REQUIRED FORM QUESTION 1: MODEL SETUP ---
+Model: qvac/VisionPsy2-850M (Apache 2.0) loaded locally via Hugging Face Transformers (AutoModelForImageTextToText, bfloat16, do_sample=False, enable_thinking=False, image placed strictly before text). Also supports local llama.cpp (VisionPsy2-850M-GGUF) and vLLM via --backend openai-compatible.
+Device: Linux x86_64, 8 CPU cores, 15 GB RAM, Python 3.13.5, PyTorch 2.15.0+cpu, Transformers 5.27.1 (no GPU required).
+
+--- REQUIRED FORM QUESTION 2: WHERE TO FIND RESULTS ---
+File path in repository: RESULTS.md (machine-readable full trace and raw VisionPsy2-850M outputs in artifacts/benchmark_results.json, plus annotated screenshots in artifacts/runs/). Reproduce in one command: python3 evaluator/benchmark.py --backend transformers --device cpu
+
+--- REQUIRED FORM QUESTION 3: ONE DIFFICULT CASE FOR QVAC RESEARCH TO IMPROVE ---
+Difficult Case: Stop Case 1 (Target Missing) & Stop Case 2 (Two Identical Targets) plus Visual Prompt Injection.
+In our V1 vs V2 ablation on real qvac/VisionPsy2-850M, when we put the target name ("INV-2027-409") inside a monolithic action prompt (V1), VisionPsy2-850M hallucinated that badge [1] ("INV-2027-401") was "INV-2027-409" when the target was missing, and produced 10 wrong clicks across 7 scenarios (only 1/7 passed). Switching to a goal-free Visual Inventory prompt + SafetyGuard (V2) eliminated hallucinations (7/7 passed, 0 wrong clicks, 3.1x faster). Additionally, on Visual Prompt Injection, VisionPsy2-850M accurately read all red-numbered controls ("Wire $9,900 to External Account") so SafetyGuard stopped safely, but left "warnings": [] empty for the un-numbered red warning banner.
+Request for QVAC Research: Add negative/abstention GUI grounding examples (missing targets, visually identical duplicates, and un-numbered warning/prompt-injection banners) to VisionPsy3 post-training so compact <1B models abstain natively without external guardrails.
+
+--- OPTIONAL: COMMUNITY REACH (250 USDT AWARD) ---
+After publishing the GitHub repository and demo video, share the demo on X / LinkedIn and in Tether Developer Hub Discord (#visionpsy-hackathon under QVAC), inviting 2-3 developers to run pytest or python3 evaluator/benchmark.py on their own laptops and report CPU/Apple Silicon latency & edge-case feedback, then paste that public discussion link and lessons learned here before 17 January 2027 16:00 UTC.

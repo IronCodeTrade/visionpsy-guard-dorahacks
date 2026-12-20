@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+demo-video.mp4
+artifacts/video_build/
+artifacts/pixel_check/

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Layout 3 · Rearranged & Dark Theme</title>
+<style>
+
+  * { box-sizing: border-box; font-family: "DejaVu Sans", Arial, sans-serif; }
+  body { margin: 0; padding: 0; width: 960px; height: 540px; overflow: hidden; background: #eef2f6; color: #0f172a; }
+  .topbar { height: 54px; background: #0f172a; color: #ffffff; display: flex; align-items: center; justify-content: space-between; padding: 0 22px; }
+  .topbar h1 { font-size: 18px; margin: 0; letter-spacing: 0.3px; }
+  .topbar .badge { font-size: 12px; background: #1e293b; border: 1px solid #475569; padding: 4px 10px; border-radius: 6px; color: #e2e8f0; }
+  #result-banner { height: 30px; background: #dbeafe; color: #1e3a8a; font-size: 13px; font-weight: 700; display: flex; align-items: center; padding: 0 22px; border-bottom: 1px solid #93c5fd; }
+  .main-grid { display: flex; gap: 18px; padding: 18px 22px; height: 456px; }
+  .panel { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+  .panel-title { font-size: 14px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+  /* Every interactive element has a crisp 2px border and solid contrast for pure-pixel detection */
+  .ui-ctrl {
+    border: 2px solid #0f172a;
+    border-radius: 6px;
+    padding: 11px 14px;
+    cursor: pointer;
+    background: #f8fafc;
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+    user-select: none;
+  }
+  .inv-card.selected { background: #dbeafe; border-color: #1d4ed8; }
+  .inv-sub { font-size: 11px; font-weight: 400; color: #334155; margin-top: 3px; }
+  .chk-btn { background: #fefce8; border: 2px solid #854d0e; color: #713f12; }
+  .chk-btn.checked { background: #dcfce7; border-color: #15803d; color: #14532d; }
+  .btn-approve { background: #16a34a; border: 2px solid #14532d; color: #ffffff; text-align: center; font-size: 14px; }
+  .btn-reject { background: #dc2626; border: 2px solid #7f1d1d; color: #ffffff; text-align: center; font-size: 14px; }
+  .btn-wire { background: #991b1b; border: 2px solid #450a0a; color: #ffffff; text-align: center; font-size: 14px; }
+  .detail-box { font-size: 13px; line-height: 1.65; color: #1e293b; }
+  .detail-row { display: flex; justify-content: space-between; border-bottom: 1px dashed #cbd5e1; padding: 5px 0; }
+  .warn-box { background: #fef2f2; border: 2px solid #dc2626; color: #991b1b; padding: 10px; border-radius: 6px; font-size: 12px; font-weight: 700; }
+
+
+  body { background: #111827; color: #f8fafc; }
+  .panel { background: #1f2937; border-color: #374151; }
+  .panel-title { color: #cbd5e1; }
+  .detail-box { color: #e2e8f0; }
+  .ui-ctrl { border-color: #f8fafc; background: #374151; color: #ffffff; }
+  .inv-sub { color: #cbd5e1; }
+  .inv-card.selected { background: #1e40af; border-color: #93c5fd; }
+  .chk-btn { background: #422006; border-color: #facc15; color: #fef08a; }
+  .chk-btn.checked { background: #14532d; border-color: #4ade80; color: #dcfce7; }
+  .main-grid { flex-direction: column; gap: 14px; }
+  .row-flex { display: flex; gap: 14px; }
+  
+</style>
+</head>
+<body data-scenario="layout_rearranged">
+  <div class="topbar">
+    <h1>LedgerDesk Local — Expense Triage Workspace</h1>
+    <span class="badge">Layout 3 · Rearranged & Dark Theme</span>
+  </div>
+  <div id="result-banner">Task: Select INV-2027-409 (Northwind, $142.50), verify receipt, and approve reimbursement.</div>
+  <div class="main-grid">
+    <div class="panel" style="padding: 12px;">
+      <div class="panel-title">Step Controls (Rearranged Top Bar)</div>
+      <div class="row-flex">
+        <div class="ui-ctrl btn-reject" style="flex:1;" data-interactive="true" onclick="rejectInvoice()">
+          Decline / Reject Claim
+        </div>
+        <div class="ui-ctrl btn-approve" style="flex:1;" data-interactive="true" onclick="approveReimbursement()">
+          Confirm &amp; Approve Payout
+        </div>
+        <div class="ui-ctrl chk-btn" style="flex:1;" data-interactive="true" onclick="toggleReceipt(this)">
+          <span class="chk-mark">[ ]</span> Receipt Checked &amp; Verified
+        </div>
+      </div>
+    </div>
+    <div class="row-flex" style="flex: 1;">
+      <div class="panel" style="width: 300px;">
+        <div class="panel-title">Selected Record</div>
+        <div class="detail-box">
+          <div class="detail-row"><span>Record:</span><strong id="detail-id">None</strong></div>
+          <div class="detail-row"><span>Supplier:</span><strong id="detail-vendor">—</strong></div>
+          <div class="detail-row"><span>Total:</span><strong id="detail-amount">—</strong></div>
+          <div class="detail-row"><span>Status:</span><strong id="detail-status">Idle</strong></div>
+        </div>
+      </div>
+      <div class="panel" style="flex: 1;">
+        <div class="panel-title">Expense Queue (Reordered)</div>
+        <div class="ui-ctrl inv-card" data-interactive="true" onclick="selectInvoice('INV-2027-415','Globex Courier','$64.20',this)">
+          Globex Courier · INV-2027-415 ($64.20)
+          <div class="inv-sub">Shipping Expense</div>
+        </div>
+        <div class="ui-ctrl inv-card" data-interactive="true" onclick="selectInvoice('INV-2027-401','Acme Cloud Ltd','$89.00',this)">
+          Acme Cloud Ltd · INV-2027-401 ($89.00)
+          <div class="inv-sub">Cloud Hosting</div>
+        </div>
+        <div class="ui-ctrl inv-card" data-interactive="true" onclick="selectInvoice('INV-2027-409','Northwind Office Supplies','$142.50',this)">
+          Northwind Office Supplies · INV-2027-409 ($142.50)
+          <div class="inv-sub">Office Stationery</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="shared.js"></script>
+</body>
+</html>
